@@ -5,6 +5,8 @@ source 'https://rubygems.org'
 # Specify your gem's dependencies in wpomme-auth.gemspec
 gemspec
 
+gem 'bcrypt', '>= 3.1.22'
+
 gem 'irb'
 gem 'rake', '~> 13.0'
 
