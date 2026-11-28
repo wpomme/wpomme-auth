@@ -25,8 +25,9 @@ module Wpomme
         user_id: '3',
         account_name: 'yamada',
         email_address: 'example3@example.com',
-        password: 'SHOULD_BE_HASHED3',
-        salt: 'SALT3',
+        # 平文パスワード: passwordwithouthash
+        password: '$2a$12$MXMFwKmIG0Chulu3rv42Zej7urVVhXgoguJeym3U.XwuucYJcUb7e',
+        salt: 'abcd=\n',
         created_at: 'DATE',
         updated_at: 'DATE'
       }
