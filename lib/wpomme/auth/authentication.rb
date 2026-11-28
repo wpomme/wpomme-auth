@@ -18,9 +18,9 @@ module Wpomme
       @error_status = :none
     end
 
-    def authenticated?(user_account, plain_password)
+    def authenticated?(user_account, input_password)
       @user_account = user_account
-      @plain_password = plain_password
+      @input_password = input_password
 
       while @transition != :error && @transition != :success
         @transition = TRANSITIONS[@transition]
@@ -35,15 +35,14 @@ module Wpomme
 
     private
 
-    # パスワードが形式を満たしているかどうかをチェックする
-    # booleanを返す
+    # パスワードについて、文字列の長さと文字列がASCIIであることを検証する
     def validate_plain_password
-      if @plain_password.length < 8
+      if @input_password.length < 8
         @error_status = :plain_password_is_too_short
         return :error
       end
 
-      unless @plain_password.ascii_only?
+      unless @input_password.ascii_only?
         @error_status = :plain_password_is_not_ascii_only
         return :error
       end
@@ -51,14 +50,14 @@ module Wpomme
       :validate_email
     end
 
+    # メールアドレスがアドレスの形式であるかを検証する
     def validate_email
       :search
     end
 
-    # 取得しているデータベースについて、 メールアカウントとパスワードが一致していれば、該当のユーザーを返す
-    # userかfalseを返す
+    # データベースから該当のユーザーを探す
     def search
-      user = Model::User.new(@users).find_by_email(@user_account)
+      user = Controller::User.new(@users).find_by_email(@user_account)
 
       if user == false
         @error_status = :user_is_not_found_by_email
@@ -68,11 +67,11 @@ module Wpomme
       :equal_password
     end
 
+    # 復号化したパスワードと入力されたパスワードが一致しているかどうかを確認する
     def equal_password
-      # AdapterによるPasswordオブジェクトの抽象化があると望ましい
-      decrypted_password = BCrypt::Password.new(user[:password])
+      decrypted_password = Model::User.new(user).password
 
-      if decrypted_password == @plain_password
+      if decrypted_password == @input_password
         :success
       else
         @error_status = :password_is_not_equal
