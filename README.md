@@ -2,10 +2,13 @@
 - 自習用の認証基板を作成してみる
 
 #### First of all
-- さらにその前に
-    1. RSpecにする
-- login関数を作成する
-- 入力値: メールアカウント(文字列)とパスワードを渡す(文字列)
+1. RSpecにする
+2. Usersテーブルを作成する。SQLiteのセットアップを行う
+    - user_id, email_address, account_name, salt, password(hashed), created_at, updated_at
+
+#### 作成するもの
+- [i] login関数を作成する => 大まかなものは出来た
+    - 入力値: メールアカウント(文字列)とパスワードを渡す(文字列)
 - login関数の処理内容:
     1. パスワードポリシー、アカウントの文字列チェック
         - [x] パスワードは桁数(8文字)
@@ -14,7 +17,10 @@
         - [x] 成功したら後続の処理、失敗したら失敗を返す
     2. メールアカウントとパスワードで該当のアカウントを探索する
         - [x] 見つかれば後続の処理、見つからなければ失敗を返す
-- 以下、rubyの組み込み関数にもあるかも
+
+- signin関数の処理内容
+    - WIP
+    - 必要な情報
     - [x] password_hash: メッセージダイジェストの作成関数の処理内容
         - ハッシュの生成: BCrypt::Password.create(new_password)
             - 入力値: パスワードとソルト
@@ -22,14 +28,6 @@
         - ソルトの生成: [[rand(4096)].pack("v")].pack("m").tr("+", ".")
             - https://blade.ruby-lang.org/ruby-list/29297
             - 要検証
-    - [x] password_verify: パスワードの検証
-        1. 入力値: パスワードとソルト
-        2. パスワードを検証し、OKならtrue, NGならFailed
-
-- 出力値: 最初はbooleanでもいい
-
-### Usersテーブル案
-- user_id, account_name, (first_name, last_name), email_address, salt, password(hashed), created_at, updated_at
 
 
 ### blackboard: やることを書き出す => タスクの分解・最小化
