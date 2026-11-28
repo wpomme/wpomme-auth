@@ -1,0 +1,16 @@
+inherit_from:
+  - .rubocop.yml
+
+Metrics:
+  Enabled: true
+
+# テストコードのdescribeの中は、ある程度コードが長くなっても構わない
+Metrics/BlockLength:
+  Exclude:
+    - 'test/**/*'
+
+# 自動で生成したモックデータは、モジュールが長くなっても問題ない
+Metrics/ModuleLength:
+  Exclude:
+    - 'test/mock_seeds.rb'
+

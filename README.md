@@ -26,6 +26,9 @@
 
 - 出力値: 最初はbooleanでもいい
 
+### Usersテーブル案
+- user_id, account_name, (first_name, last_name), email_address, salt, password(hashed), created_at, updated_at
+
 
 ### blackboard: やることを書き出す => タスクの分解・最小化
 - ログイン認証・アカウント登録を作成する
