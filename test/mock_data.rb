@@ -1,16 +1,32 @@
 # frozen_string_literal: true
 
-require_relative 'auth/version'
-
 module Wpomme
-  module Mock
-    USER = [
+  module Test
+    USERS = [
       {
         user_id: '1',
         account_name: 'taro',
         email_address: 'example@example.com',
-        password: 'HASHED',
+        password: 'SHOULD_BE_HASHED1',
         salt: 'SALT',
+        created_at: 'DATE',
+        updated_at: 'DATE'
+      },
+      {
+        user_id: '2',
+        account_name: 'hanako',
+        email_address: 'example2@example.com',
+        password: 'SHOULD_BE_HASHED2',
+        salt: 'SALT2',
+        created_at: 'DATE',
+        updated_at: 'DATE'
+      },
+      {
+        user_id: '3',
+        account_name: 'yamada',
+        email_address: 'example3@example.com',
+        password: 'SHOULD_BE_HASHED3',
+        salt: 'SALT3',
         created_at: 'DATE',
         updated_at: 'DATE'
       }
