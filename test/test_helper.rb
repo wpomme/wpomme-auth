@@ -9,7 +9,6 @@ require_relative 'mock_data'
 module AuthHooks
   def setup
     super
-    @test_users = Wpomme::Test::USERS
     @db = Wpomme::Database.db
   end
 end

@@ -18,9 +18,9 @@ module Wpomme
 
           result = @model.find_by_email(email_address)
 
-          actual = result[:user_id]
+          actual = result[:account_name]
 
-          expected = 3
+          expected = 'yamada'
 
           _(actual).must_equal(expected)
         end

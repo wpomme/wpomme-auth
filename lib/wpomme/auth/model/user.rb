@@ -18,11 +18,17 @@ module Wpomme
 
       def create(user)
         @db[:users].insert(
-          # オートインクリメントにする
-          user_id: user[:user_id],
           email_address: user[:email_address],
           account_name: user[:account_name],
-          password: to_hash(user[:input_password])
+          password: to_hash(user[:password])
+        )
+      end
+
+      def create_mock(user)
+        @db[:users].insert(
+          email_address: user[:email_address],
+          account_name: user[:account_name],
+          password: user[:password]
         )
       end
 

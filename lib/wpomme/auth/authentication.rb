@@ -2,85 +2,70 @@
 
 module Wpomme
   class Authentication
-    TRANSITIONS = {
-      initial: :validate_plain_password,
-      validate_plain_password: :validate_email,
-      validate_email: :login_by_email,
-      login_by_email: :validate_hashed_password,
-      validate_hashed_password: :success
-    }.freeze
-
     attr_reader :error_status
 
-    def initialize(users)
-      @users = users
-      @transition = :initial
+    def initialize
       @error_status = :none
     end
 
     def authenticated?(email_address, input_password)
-      @email_address = email_address
-      @input_password = input_password
+      validate_plain_password?(input_password)
 
-      while @transition != :error && @transition != :success
-        @transition = TRANSITIONS[@transition]
+      return false unless validate_plain_password?(input_password)
 
-        return true if @transition == :success
+      validate_email?(email_address)
 
-        @transition = send(@transition)
-      end
+      user_or_false = find_by_email(email_address)
 
-      false if @transition == :error
+      return false if user_or_false == false
+
+      validate_hashed_password?(user_or_false[:password], input_password)
     end
 
     private
 
     # パスワードについて、文字列の長さと文字列がASCIIであることを検証する
-    def validate_plain_password
-      if @input_password.length < 8
+    def validate_plain_password?(input_password)
+      if input_password.length < 8
         @error_status = :plain_password_is_too_short
-        return :error
+        return false
       end
 
-      unless @input_password.ascii_only?
+      unless input_password.ascii_only?
         @error_status = :plain_password_is_not_ascii_only
-        return :error
+        return false
       end
 
-      :validate_email
+      true
     end
 
     # メールアドレスがアドレスの形式であるかを検証する
-    def validate_email
-      :login_by_email
+    def validate_email?(_email_address)
+      true
     end
 
     # データベースから該当のユーザーを探す
-    def login_by_email
-      # @user = Controller::User.new.find_by_email(@email_address)
-      @user = Controller::User.new.login_by_email(@email_address)
+    def find_by_email(email_address)
+      # @user = Controller::User.new.find_by_email(email_address)
+      user = Controller::User.new.find_by_email(email_address)
 
-      if @user == false
+      if user == false
         @error_status = :user_is_not_found_by_email
-        return :error
+        return false
       end
-      # if @user == false
-      #   @error_status = :user_is_not_found_by_email
-      #   return :error
-      # end
 
-      :validate_hashed_password
+      user
     end
 
     # 復号化したパスワードと入力されたパスワードが一致しているかどうかを確認する
-    def validate_hashed_password
-      decrypted_password = Controller::Password.to_plain(@input_password)
+    def validate_hashed_password?(hashed_password, input_password)
+      decrypted_password = Controller::Password.to_plain(hashed_password)
 
-      if decrypted_password == @input_password
-        :success
+      if decrypted_password == input_password
+        true
       else
         @error_status = :password_is_not_equal
-        :error
+        false
       end
     end
   end

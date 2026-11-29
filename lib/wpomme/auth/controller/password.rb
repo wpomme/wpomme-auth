@@ -3,8 +3,8 @@
 module Wpomme
   module Controller
     class Password
-      def self.to_plain(input_password)
-        BCrypt::Password.new(input_password)
+      def self.to_plain(hashed_password)
+        BCrypt::Password.new(hashed_password)
       end
 
       def self.to_hash(input_password)

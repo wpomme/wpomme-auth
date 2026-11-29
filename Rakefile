@@ -31,7 +31,7 @@ end
 
 desc 'テストデータを投入する'
 task :seeds do
-  Wpomme::Controller::User.new.create_all(Wpomme::Test::USERS)
+  Wpomme::Controller::User.new.create_mock(Wpomme::Test::USERS)
 end
 
 desc 'テストデータを削除する'

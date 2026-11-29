@@ -7,14 +7,14 @@ module Wpomme
         @model = Model::User.new(Database.db)
       end
 
-      def login_by_email(email_address)
+      def find_by_email(email_address)
         @model.find_by_email(email_address)
       end
 
       # テスト用のみに限定したい
-      def create_all(users)
+      def create_mock(users)
         users.map do |user|
-          @model.create(user)
+          @model.create_mock(user)
         end
       end
     end
