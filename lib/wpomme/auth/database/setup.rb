@@ -6,11 +6,18 @@ module Wpomme
     CONTROLLER_NAMES = %w[User].freeze
     TABLE_SCHEMAS = {
       users: proc do
-        primary_key :user_id
+        primary_key :id
         String :email_address, null: false, unique: true
-        String :account_name, null: false
-        String :password, null: false
+        String :account_name, null: false, size: 128
+        String :password, null: false, size: 128
       end
+      # sessions: proc do
+      #   primary_key :id
+      #   foreign_key :user_id, :users, null: false
+      #   String :token, null: false
+      #   String :ip_address, null: false, size: 64
+      #   String :user_agent, null: false
+      # end
     }.freeze
 
     def self.db(database_path: Wpomme::DATABASE_PATH)

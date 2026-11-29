@@ -24,14 +24,6 @@ module Wpomme
         )
       end
 
-      def create_mock(user)
-        @db[:users].insert(
-          email_address: user[:email_address],
-          account_name: user[:account_name],
-          password: user[:password]
-        )
-      end
-
       private
 
       def to_hash(input_password)

@@ -2,13 +2,19 @@
 - 自習用の認証基板を作成してみる
 
 #### TODO
-- Usersテーブルを作成する。
-    - 残り: created_at, updated_at
+- API設計: 最小限のAPIだけ作成する
+    - Base: /api/v1/
+        - POST /login
+        - POST /signup (Use Email)
+        - POST /logout (Use Sessions)
+        - POST /password/update
+        - GET  /me or /users/[ID]/profile (Authorization)
 
 ### 残タスク
-- アカウント登録機能
-- パスワード再登録機能
-- メールアドレス変更機能
+- ログイン機能 /login
+- アカウント登録機能 /signup
+- ログアウト機能 /login
+- パスワード変更機能 /password/update
 - Web API
 - 入力値チェック: パスワードポリシー
     - ジョーアカウントの禁止
@@ -16,11 +22,10 @@
 
 ### 今後やること
 - セッション関連
-    - ログアウト機能・自動ログイン機能
     - 現在ログインしているユーザーの管理機能
-        - 自動ログイン・セッション管理の周りでCurrent, Sessionなど新しいテーブルが必要
-            - Currnt => 現在ログインしているユーザーに関するモデル
+        - 自動ログイン・セッション管理の周りでSessionなど新しいテーブルが必要
             - Session => トークンや、ユーザーのデバイス情報、ネットワークの詳細情報など
+
 - メール関連
     - アカウント登録・パスワード再発行の際に必要
     - 検証用のメールサーバーはmailpitを使う
