@@ -2,8 +2,11 @@
 
 require 'bcrypt'
 require 'sequel'
+require 'logger'
+require 'uri'
 
 require_relative 'auth/version'
+require_relative 'auth/message'
 require_relative 'auth/authentication'
 require_relative 'auth/model/user'
 require_relative 'auth/controller/password'

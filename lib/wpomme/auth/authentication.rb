@@ -1,72 +1,47 @@
 # frozen_string_literal: true
 
+require 'logger'
+require 'uri'
+
 module Wpomme
   class Authentication
-    attr_reader :error_status
+    include Wpomme::Message
 
     def initialize
-      @error_status = :none
+      @logger = Logger.new($stdout)
     end
 
     def authenticated?(email_address, input_password)
-      validate_plain_password?(input_password)
+      return false if validate_before?(input_password, email_address)
 
-      return false unless validate_plain_password?(input_password)
-
-      validate_email?(email_address)
-
-      user_or_false = find_by_email(email_address)
-
-      return false if user_or_false == false
-
-      validate_hashed_password?(user_or_false[:password], input_password)
+      find_user_and_check_password?(input_password, email_address)
     end
 
     private
 
-    # パスワードについて、文字列の長さと文字列がASCIIであることを検証する
-    def validate_plain_password?(input_password)
-      if input_password.length < 8
-        @error_status = :plain_password_is_too_short
-        return false
-      end
+    def cond_decides_auth?(cond, bool, message)
+      return false unless cond == bool
 
-      unless input_password.ascii_only?
-        @error_status = :plain_password_is_not_ascii_only
-        return false
-      end
-
+      @logger.info(message)
       true
     end
 
-    # メールアドレスがアドレスの形式であるかを検証する
-    def validate_email?(_email_address)
+    def validate_before?(input_password, email_address)
+      cond_decides_auth?(input_password.length < 8, true, PW_IS_TOO_SHORT)
+      cond_decides_auth?(input_password.ascii_only?, false, Message::PW_IS_ASCII_ONLY)
+      cond_decides_auth?(URI::MailTo::EMAIL_REGEXP.match?(email_address), false, Message::EMAIL_IS_NOT_VALID)
+    end
+
+    def find_user_and_check_password?(input_password, email_address)
+      found = Controller::User.new.find_by_email(email_address)
+
+      return false if cond_decides_auth?(found == false, true, Message::ACCOUNT_NOT_FOUND)
+
+      decrypted_password = Controller::Password.to_plain(found[:password])
+
+      return false if cond_decides_auth?(decrypted_password == input_password, false, Message::PWS_ARE_NOT_SAME)
+
       true
-    end
-
-    # データベースから該当のユーザーを探す
-    def find_by_email(email_address)
-      # @user = Controller::User.new.find_by_email(email_address)
-      user = Controller::User.new.find_by_email(email_address)
-
-      if user == false
-        @error_status = :user_is_not_found_by_email
-        return false
-      end
-
-      user
-    end
-
-    # 復号化したパスワードと入力されたパスワードが一致しているかどうかを確認する
-    def validate_hashed_password?(hashed_password, input_password)
-      decrypted_password = Controller::Password.to_plain(hashed_password)
-
-      if decrypted_password == input_password
-        true
-      else
-        @error_status = :password_is_not_equal
-        false
-      end
     end
   end
 end
