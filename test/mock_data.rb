@@ -6,24 +6,28 @@ module Wpomme
       {
         account_name: 'taro',
         email_address: 'example@example.com',
-        ## password1
-        password: '$2a$12$Lu4lgwLuHJfW4hmVTZgc.er4XHFao1e.qqPzAhPyzvQ55xcwPt1Mm',
+        password: 'password1',
         created_at: 'DATE',
         updated_at: 'DATE'
       },
       {
         account_name: 'hanako',
         email_address: 'example2@example.com',
-        ## password2
-        password: '$2a$12$R7I9Hg10dEOUmEEUIFwd4OPAY2G8garm/8/8FtlV08bmTqHftbTcq',
+        password: 'password2',
         created_at: 'DATE',
         updated_at: 'DATE'
       },
       {
         account_name: 'yamada',
         email_address: 'example3@example.com',
-        ## password3
-        password: '$2a$12$9HPNTUMAfEmqs6qBV0i3auhfGusMxCRqF8CsScxz6pXXtWEJIP1E6',
+        password: 'password3',
+        created_at: 'DATE',
+        updated_at: 'DATE'
+      },
+      {
+        account_name: 'suzuki',
+        email_address: 'example4@example.com',
+        password: 'passwd33',
         created_at: 'DATE',
         updated_at: 'DATE'
       }

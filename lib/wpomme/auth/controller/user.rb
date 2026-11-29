@@ -14,7 +14,7 @@ module Wpomme
       # テスト用のみに限定したい
       def create_mock(users)
         users.map do |user|
-          @model.create_mock(user)
+          @model.create(user)
         end
       end
     end
