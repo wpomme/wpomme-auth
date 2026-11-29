@@ -4,15 +4,18 @@ require 'test_helper'
 
 module Wpomme
   class TestAuthentication < Minitest::Test
-    # authenticated?関数
-    # メールアカウントとパスワードがデータと同じならOKを返す
-    def test_return_true_if_email_and_password_are_equal
-      authen = Wpomme::Authentication.new(Test::USERS)
-      actual = authen.authenticated?('example3@example.com', 'passwordwithouthash')
+    include AuthHooks
 
-      assert_equal(true, actual)
+    describe('Authentication') do
+      describe('#authenticated?') do
+        it('メールアカウントとパスワードがデータと同じならOKを返す') do
+          authen = Wpomme::Authentication.new(Test::USERS)
+          actual = authen.authenticated?('example3@example.com', 'passwordwithouthash')
+
+          assert_equal(true, actual)
+        end
+      end
     end
-
     # アカウントが見つからなければ、FAILEDを返す
     # ステータスも設定する
     def test_return_false_if_email_in_not_found

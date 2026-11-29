@@ -3,6 +3,9 @@
 require 'bundler/gem_tasks'
 require 'minitest/test_task'
 
+require_relative 'lib/wpomme/auth'
+require_relative 'test/mock_data'
+
 Minitest::TestTask.create
 
 require 'rubocop/rake_task'
@@ -24,4 +27,14 @@ end
 desc 'rake rubocop -Aを実行する'
 task :fix do
   sh 'bundle exec rubocop -A lib/ test/ Rakefile'
+end
+
+desc 'テストデータを投入する'
+task :seeds do
+  Wpomme::Controller::User.new.create_all(Wpomme::Test::USERS)
+end
+
+desc 'テストデータを削除する'
+task :delete_seeds do
+  Wpomme::Database.db[:users].delete
 end

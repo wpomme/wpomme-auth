@@ -26,7 +26,7 @@ module Wpomme
         account_name: 'yamada',
         email_address: 'example3@example.com',
         # 平文パスワード: passwordwithouthash
-        password: '$2a$12$MXMFwKmIG0Chulu3rv42Zej7urVVhXgoguJeym3U.XwuucYJcUb7e',
+        password: 'passwordwithouthash',
         salt: 'abcd=\n',
         created_at: 'DATE',
         updated_at: 'DATE'

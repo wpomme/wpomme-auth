@@ -57,9 +57,9 @@ module Wpomme
 
     # データベースから該当のユーザーを探す
     def search
-      user = Controller::User.new(@users).find_by_email(@user_account)
+      @user = Controller::User.new.find_by_email(@user_account)
 
-      if user == false
+      if @user == false
         @error_status = :user_is_not_found_by_email
         return :error
       end
@@ -69,7 +69,7 @@ module Wpomme
 
     # 復号化したパスワードと入力されたパスワードが一致しているかどうかを確認する
     def equal_password
-      decrypted_password = Model::User.new(user).password
+      decrypted_password = Model::User.new(Database.db).password(@user)
 
       if decrypted_password == @input_password
         :success

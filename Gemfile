@@ -6,6 +6,8 @@ source 'https://rubygems.org'
 gemspec
 
 gem 'bcrypt', '>= 3.1.22'
+gem 'sequel', '~> 5.110'
+gem 'sqlite3', '~> 2.10.2'
 
 gem 'irb'
 gem 'rake', '~> 13.0'
