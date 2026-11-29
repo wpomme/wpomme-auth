@@ -7,26 +7,29 @@ module Wpomme
         @db = db
       end
 
-      def read_all
-        @db[:users]
-      end
+      def find_by_email(email_address)
+        user = @db[:users]
+          .where(email_address: email_address)
 
-      def login_by_email(email_address, input_password)
-        @db[:users]
-          .where(email_address: email_address, password: input_password)
+        return user.first unless user.empty?
+
+        false
       end
 
       def create(user)
         @db[:users].insert(
+          # オートインクリメントにする
           user_id: user[:user_id],
           email_address: user[:email_address],
           account_name: user[:account_name],
-          password: to_hash(user)
+          password: to_hash(user[:input_password])
         )
       end
 
-      def to_hash(user)
-        @to_hash = Controller::Password.create(user[:password])
+      private
+
+      def to_hash(input_password)
+        Controller::Password.to_hash(input_password)
       end
     end
   end

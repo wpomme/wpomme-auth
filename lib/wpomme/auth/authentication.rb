@@ -6,8 +6,8 @@ module Wpomme
       initial: :validate_plain_password,
       validate_plain_password: :validate_email,
       validate_email: :login_by_email,
-      login_by_email: :equal_password,
-      equal_password: :success
+      login_by_email: :validate_hashed_password,
+      validate_hashed_password: :success
     }.freeze
 
     attr_reader :error_status
@@ -58,7 +58,7 @@ module Wpomme
     # データベースから該当のユーザーを探す
     def login_by_email
       # @user = Controller::User.new.find_by_email(@email_address)
-      @user = Controller::User.new.find_by_email(@email_address)
+      @user = Controller::User.new.login_by_email(@email_address)
 
       if @user == false
         @error_status = :user_is_not_found_by_email
@@ -69,11 +69,11 @@ module Wpomme
       #   return :error
       # end
 
-      :equal_password
+      :validate_hashed_password
     end
 
     # 復号化したパスワードと入力されたパスワードが一致しているかどうかを確認する
-    def equal_password
+    def validate_hashed_password
       decrypted_password = Controller::Password.to_plain(@input_password)
 
       if decrypted_password == @input_password
