@@ -8,7 +8,6 @@ module Wpomme
         account_name: 'taro',
         email_address: 'example@example.com',
         password: 'SHOULD_BE_HASHED1',
-        salt: 'SALT',
         created_at: 'DATE',
         updated_at: 'DATE'
       },
@@ -17,7 +16,6 @@ module Wpomme
         account_name: 'hanako',
         email_address: 'example2@example.com',
         password: 'SHOULD_BE_HASHED2',
-        salt: 'SALT2',
         created_at: 'DATE',
         updated_at: 'DATE'
       },
@@ -27,7 +25,6 @@ module Wpomme
         email_address: 'example3@example.com',
         # 平文パスワード: passwordwithouthash
         password: 'passwordwithouthash',
-        salt: 'abcd=\n',
         created_at: 'DATE',
         updated_at: 'DATE'
       }

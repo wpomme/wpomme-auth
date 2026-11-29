@@ -11,22 +11,22 @@ module Wpomme
         @db[:users]
       end
 
+      def login_by_email(email_address, input_password)
+        @db[:users]
+          .where(email_address: email_address, password: input_password)
+      end
+
       def create(user)
         @db[:users].insert(
           user_id: user[:user_id],
           email_address: user[:email_address],
           account_name: user[:account_name],
-          password: password_hash(user)
+          password: to_hash(user)
         )
       end
 
-      def password(user)
-        # AdapterによるPasswordオブジェクトの抽象化があると望ましい
-        @password ||= BCrypt::Password.new(user[:password])
-      end
-
-      def password_hash(user)
-        @password_hash ||= BCrypt::Password.create(user[:password] + user[:salt])
+      def to_hash(user)
+        @to_hash = Controller::Password.create(user[:password])
       end
     end
   end

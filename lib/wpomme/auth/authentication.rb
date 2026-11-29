@@ -5,8 +5,8 @@ module Wpomme
     TRANSITIONS = {
       initial: :validate_plain_password,
       validate_plain_password: :validate_email,
-      validate_email: :search,
-      search: :equal_password,
+      validate_email: :login_by_email,
+      login_by_email: :equal_password,
       equal_password: :success
     }.freeze
 
@@ -18,8 +18,8 @@ module Wpomme
       @error_status = :none
     end
 
-    def authenticated?(user_account, input_password)
-      @user_account = user_account
+    def authenticated?(email_address, input_password)
+      @email_address = email_address
       @input_password = input_password
 
       while @transition != :error && @transition != :success
@@ -52,24 +52,29 @@ module Wpomme
 
     # メールアドレスがアドレスの形式であるかを検証する
     def validate_email
-      :search
+      :login_by_email
     end
 
     # データベースから該当のユーザーを探す
-    def search
-      @user = Controller::User.new.find_by_email(@user_account)
+    def login_by_email
+      # @user = Controller::User.new.find_by_email(@email_address)
+      @user = Controller::User.new.find_by_email(@email_address)
 
       if @user == false
         @error_status = :user_is_not_found_by_email
         return :error
       end
+      # if @user == false
+      #   @error_status = :user_is_not_found_by_email
+      #   return :error
+      # end
 
       :equal_password
     end
 
     # 復号化したパスワードと入力されたパスワードが一致しているかどうかを確認する
     def equal_password
-      decrypted_password = Model::User.new(Database.db).password(@user)
+      decrypted_password = Controller::Password.to_plain(@input_password)
 
       if decrypted_password == @input_password
         :success
