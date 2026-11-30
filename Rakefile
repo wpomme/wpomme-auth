@@ -21,12 +21,17 @@ end
 
 desc 'rake rubocop -aを実行する'
 task :lint do
-  sh 'bundle exec rubocop -a lib/ test/ Rakefile'
+  sh 'bundle exec rubocop -a lib/ test/ web/ Rakefile'
 end
 
 desc 'rake rubocop -Aを実行する'
 task :fix do
-  sh 'bundle exec rubocop -A lib/ test/ Rakefile'
+  sh 'bundle exec rubocop -A lib/ test/ web/ Rakefile'
+end
+
+desc 'Web APIサーバーを起動する'
+task :web do
+  sh 'cd web/ && rackup'
 end
 
 desc 'テストデータを投入する'
