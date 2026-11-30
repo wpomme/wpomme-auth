@@ -15,6 +15,13 @@ module Wpomme
         find_user_and_check_password?(input_password, email_address)
       end
 
+      # NOTE: 後ほど改修すること
+      def user_id
+        return @user.id if @user != false
+
+        false
+      end
+
       private
 
       def cond_decides_auth?(cond, bool, message)
@@ -38,6 +45,9 @@ module Wpomme
         decrypted_password = Controller::Password.to_plain(found[:password_digest])
 
         return false if cond_decides_auth?(decrypted_password == input_password, false, Message::PWS_ARE_NOT_SAME)
+
+        # NOTE: authenticated?メソッドをbooleanではなく、false | user_idを返す設計にする？
+        @user = found
 
         true
       end

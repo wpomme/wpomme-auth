@@ -23,7 +23,6 @@ module Web
       r.on 'api' do
         r.on 'v1' do
           r.get 'health-check' do
-            pp self.class.opts[:session]
             "OK\n"
           end
 
@@ -31,8 +30,18 @@ module Web
             user = Wpomme::Controller::User.new
             # User Agent
             # ua = r.user_agent
-            response.status = user.authenticated?(r.params['email_address'], r.params['password']) ? 200 : 401
-            return "OK\n" if response.status == 200
+            email_address = r.params['email_address']
+            response.status = user.authenticated?(email_address, r.params['password']) ? 200 : 401
+            if response.status == 200
+              user_by_email = user.find_by_email(email_address)
+              user_id = user_by_email[:id]
+              ip_address = r.ip || ''
+              user_agent = r.user_agent || ''
+              # TODO: セッションの有効期限などもDBに保存すること
+              session_id = Wpomme::Controller::Session.new.create(user_id, ip_address, user_agent)
+              session['session_id'] = session_id
+              return "OK\n"
+            end
 
             'Failed'
           end

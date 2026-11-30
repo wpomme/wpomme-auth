@@ -1,34 +1,46 @@
 ## Wpomme Auth
 - 自習用の認証基板を作成してみる
 
+### 作成したもの
+1. ログイン機能
+    - POST /api/v1/loginにアクセスする
+2. セッションベースのユーザー管理機能
+    - `rake e2e:login_success`から確認可能
+        - HTTPヘッダーにset-cookieが追加されていることを確認できる
+            - httponlyz属性は有効、secure属性は無効(HTTPによる開発のため)
+    - セッションのデータフロー
+        1. ユーザーがログインに成功する
+        2. セッションデータを作成する
+        3. DBにセッションレコードを保存する
+            a. session_id, token_digest, user_idなどを保存
+        4. セッションIDをCookieを設定し、クライアントに渡す
+
 #### TODO
 - rodaにホットリロードを導入する
-- Sessionのデータの流れ
-    1. /loginに成功
-    2. セッションデータを作成: Controller::Session.create(user_id)
-    3. DBにセッションレコードを保存、session_id, user_id, token, expires_atなどを保存
-    4. roda側でsession['session_id'] = session_idとし、クライアント側にCookieを設定
+
+- Sessionsテーブルを拡張する
+    - expires_atなど
 
 - API設計: 最小限のAPIだけ作成する
     - Base: /api/v1/
-        - POST /login
-        - POST /signup (Use Email)
         - POST /logout (Use Sessions)
+        - POST /signup (Use Email)
         - POST /password/update
         - GET  /me or /users/[ID]/profile (Authorization)
+        - POST /login
+            - (ログイン中にPOST /loginした場合、セッションをrotatedしてもいいかも)
 
 ### 参考資料
-- rodaのドキュメントのあたりにリンクされていたもの
+- Roda::RodaPlugins::Sessions
+    - https://roda.jeremyevans.net/rdoc/classes/Roda/RodaPlugins/Sessions.html
+- rodaのドキュメンにリンクされていた資料: Example: Adding authentication
     - https://github.com/badosu/Yogurt/wiki/Example:-Adding-authentication
+- HTTP Cookie の使用
+    - https://developer.mozilla.org/ja/docs/Web/HTTP/Guides/Cookies
 
 ### 残タスク
-- ログイン機能 /login
-    - 成功の場合は、Sessionsテーブルにセッション情報を書き込む
-        - ユーザーにcookieの情報を返すかも
-    - 失敗の場合は、エラーメッセージも送出する
-
-- アカウント登録機能 /signup
 - ログアウト機能 /login
+- アカウント登録機能 /signup
 - パスワード変更機能 /password/update
 - Web API
 - 入力値チェック: パスワードポリシー
@@ -36,11 +48,6 @@
     - パスワード辞書
 
 ### 今後やること
-- セッション関連
-    - 現在ログインしているユーザーの管理機能
-        - 自動ログイン・セッション管理の周りでSessionなど新しいテーブルが必要
-            - Session => トークンや、ユーザーのデバイス情報、ネットワークの詳細情報など
-
 - メール関連
     - アカウント登録・パスワード再発行の際に必要
     - 検証用のメールサーバーはmailpitを使う
