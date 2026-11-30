@@ -17,6 +17,16 @@ module Wpomme
 
         it('メールアカウントとパスワードがデータと同じならtrueを返す') do
           out, = capture_io do
+            actual = @auth.new.authenticated?('example2@example.com', 'password2')
+
+            _(actual).must_equal(true)
+          end
+
+          _(out).must_include('')
+        end
+
+        it('メールアカウントとパスワードがデータと同じならtrueを返す') do
+          out, = capture_io do
             actual = @auth.new.authenticated?('example3@example.com', 'password3')
 
             _(actual).must_equal(true)

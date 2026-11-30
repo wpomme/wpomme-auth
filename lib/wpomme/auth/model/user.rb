@@ -20,7 +20,7 @@ module Wpomme
         @db[:users].insert(
           email_address: user[:email_address],
           account_name: user[:account_name],
-          password: to_hash(user[:password])
+          password_digest: to_hash(user[:password])
         )
       end
 

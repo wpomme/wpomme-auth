@@ -9,7 +9,7 @@ module Wpomme
         primary_key :id
         String :email_address, null: false, unique: true
         String :account_name, null: false, size: 128
-        String :password, null: false, size: 128
+        String :password_digest, null: false, size: 128
       end
       # sessions: proc do
       #   primary_key :id
@@ -29,8 +29,9 @@ module Wpomme
         @db = db
       end
 
-      def execute
+      def execute(mock_data)
         prepare
+        create_user(mock_data)
       end
 
       # テーブルだけ作成するメソッド
@@ -40,6 +41,15 @@ module Wpomme
       end
 
       private
+
+      # テスト用のみ
+      def create_user(users)
+        @model = Model::User.new(Database.db)
+
+        users.map do |user|
+          @model.create(user)
+        end
+      end
 
       # テーブルを作成する順番と逆に削除する
       def drop_tables_if_exist

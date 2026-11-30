@@ -2,6 +2,7 @@
 - 自習用の認証基板を作成してみる
 
 #### TODO
+- rodaにホットリロードを導入する
 - API設計: 最小限のAPIだけ作成する
     - Base: /api/v1/
         - POST /login

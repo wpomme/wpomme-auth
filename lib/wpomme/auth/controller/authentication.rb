@@ -35,7 +35,7 @@ module Wpomme
 
         return false if cond_decides_auth?(found == false, true, Message::ACCOUNT_NOT_FOUND)
 
-        decrypted_password = Controller::Password.to_plain(found[:password])
+        decrypted_password = Controller::Password.to_plain(found[:password_digest])
 
         return false if cond_decides_auth?(decrypted_password == input_password, false, Message::PWS_ARE_NOT_SAME)
 

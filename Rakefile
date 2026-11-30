@@ -53,10 +53,11 @@ end
 
 desc 'テストデータを投入する'
 task :seeds do
-  Wpomme::Controller::User.new.create_mock(Wpomme::Test::USERS)
+  Wpomme::Database::Setup.new(db).execute(Wpomme::Test::USERS)
 end
 
-desc 'テストデータを削除する'
-task :delete_seeds do
-  Wpomme::Database.db[:users].delete
+desc 'テストDBを再構築する'
+task :prepare do
+  db = Wpomme::Database.db
+  Wpomme::Database::Setup.new(db).prepare
 end
