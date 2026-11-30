@@ -22,7 +22,7 @@ module Web
 
           r.post 'login' do
             user = Wpomme::Controller::User.new
-            response.status = user.authenticated?(r.params['email_address'], r.params['password']) ? 200 : 403
+            response.status = user.authenticated?(r.params['email_address'], r.params['password']) ? 200 : 401
             return "OK\n" if response.status == 200
 
             'Failed'

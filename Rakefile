@@ -40,9 +40,14 @@ task :health_check do
 end
 
 namespace :e2e do
-  desc '/loginにE2Eテストを実行する'
-  task :login do
+  desc '/loginにE2Eテストを実行する。このテストはログインに成功する。'
+  task :login_success do
     sh 'bash e2e/login-success.sh'
+  end
+
+  desc '/loginにE2Eテストを実行する。このテストはログインに失敗する。'
+  task :login_failed do
+    sh 'bash e2e/login-failed.sh'
   end
 end
 
