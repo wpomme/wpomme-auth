@@ -3,6 +3,12 @@
 
 #### TODO
 - rodaにホットリロードを導入する
+- Sessionのデータの流れ
+    1. /loginに成功
+    2. セッションデータを作成: Controller::Session.create(user_id)
+    3. DBにセッションレコードを保存、session_id, user_id, token, expires_atなどを保存
+    4. roda側でsession['session_id'] = session_idとし、クライアント側にCookieを設定
+
 - API設計: 最小限のAPIだけ作成する
     - Base: /api/v1/
         - POST /login

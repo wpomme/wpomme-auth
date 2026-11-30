@@ -2,22 +2,25 @@
 
 module Wpomme
   module Database
-    TABLE_NAMES = %i[users].freeze
-    CONTROLLER_NAMES = %w[User].freeze
+    TABLE_NAMES = %i[users sessions users_sessions].freeze
     TABLE_SCHEMAS = {
       users: proc do
         primary_key :id
         String :email_address, null: false, unique: true
         String :account_name, null: false, size: 128
         String :password_digest, null: false, size: 128
+      end,
+      sessions: proc do
+        primary_key :id
+        String :token_digest, null: false
+        String :ip_address, null: false, size: 64
+        String :user_agent, null: false
+      end,
+      users_sessions: proc do
+        primary_key :id
+        foreign_key :user_id, :users, null: false
+        foreign_key :session_id, :sessions, null: false
       end
-      # sessions: proc do
-      #   primary_key :id
-      #   foreign_key :user_id, :users, null: false
-      #   String :token, null: false
-      #   String :ip_address, null: false, size: 64
-      #   String :user_agent, null: false
-      # end
     }.freeze
 
     def self.db(database_path: Wpomme::DATABASE_PATH)
@@ -29,9 +32,10 @@ module Wpomme
         @db = db
       end
 
-      def execute(mock_data)
+      def execute(users, sessions)
         prepare
-        create_user(mock_data)
+        # create_user(mock_data)
+        create_test_database(users, sessions)
       end
 
       # テーブルだけ作成するメソッド
@@ -42,12 +46,29 @@ module Wpomme
 
       private
 
+      def create_test_database(users, sessions)
+        user_ids = create_user(users)
+        create_session(user_ids, sessions)
+      end
+
       # テスト用のみ
       def create_user(users)
         @model = Model::User.new(Database.db)
 
         users.map do |user|
           @model.create(user)
+        end
+      end
+
+      # テスト用のみ
+      # FIXME: 各ユーザーについて、全員同じセッション情報を持っている状態になってしまう
+      def create_session(user_ids, sessions)
+        @ctl = Controller::Session.new
+
+        user_ids.map do |user_id|
+          sessions.map do |session|
+            @ctl.create(user_id, session[:ip_address], session[:user_agent])
+          end
         end
       end
 

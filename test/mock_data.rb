@@ -32,5 +32,15 @@ module Wpomme
         updated_at: 'DATE'
       }
     ].freeze
+    SESSIONS = [
+      {
+        ip_address: '192:168:11:2',
+        user_agent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:161.0) Gecko/20100101 Firefox/161.0'
+      },
+      {
+        ip_address: '::1',
+        user_agent: 'curl/8.7.1'
+      }
+    ].freeze
   end
 end

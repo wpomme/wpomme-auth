@@ -31,7 +31,7 @@ end
 
 desc 'Web APIサーバーを起動する'
 task :web do
-  sh 'cd web/ && rackup'
+  sh 'cd web/ && dotenv -f "../.env.development" rackup'
 end
 
 desc 'Web APIサーバーの起動をE2Eで確認する'
@@ -53,7 +53,8 @@ end
 
 desc 'テストデータを投入する'
 task :seeds do
-  Wpomme::Database::Setup.new(db).execute(Wpomme::Test::USERS)
+  db = Wpomme::Database.db
+  Wpomme::Database::Setup.new(db).execute(Wpomme::Test::USERS, Wpomme::Test::SESSIONS)
 end
 
 desc 'テストDBを再構築する'
