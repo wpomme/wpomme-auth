@@ -31,7 +31,7 @@ end
 
 desc 'Web APIサーバーを起動する'
 task :web do
-  sh 'cd web/ && dotenv -f "../.env.development" rackup'
+  sh 'cd web/ && dotenv -f "../.env.development" puma'
 end
 
 desc 'Web APIサーバーの起動をE2Eで確認する'

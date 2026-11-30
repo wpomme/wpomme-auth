@@ -16,7 +16,7 @@
         4. セッションIDをCookieを設定し、クライアントに渡す
 
 #### TODO
-- rodaにホットリロードを導入する
+- pumaにホットリロードを導入する
 
 - Sessionsテーブルを拡張する
     - expires_atなど
@@ -37,15 +37,20 @@
     - https://github.com/badosu/Yogurt/wiki/Example:-Adding-authentication
 - HTTP Cookie の使用
     - https://developer.mozilla.org/ja/docs/Web/HTTP/Guides/Cookies
+- 実践的なセキュリティ実装ガイド
+    - https://developer.mozilla.org/ja/docs/Web/Security/Practical_implementation_guides
+        - 他に何を作成するかの指針にする
+        - TLSの設定はやっておきたい
 
 ### 残タスク
-- ログアウト機能 /login
+- ログアウト機能 /logout
 - アカウント登録機能 /signup
 - パスワード変更機能 /password/update
-- Web API
-- 入力値チェック: パスワードポリシー
-    - ジョーアカウントの禁止
-    - パスワード辞書
+- ログイン機能 /login
+    - 入力値チェック: パスワードポリシー
+        - ジョーアカウントの禁止
+        - パスワード辞書
+- APIドキュメント作成
 
 ### 今後やること
 - メール関連
