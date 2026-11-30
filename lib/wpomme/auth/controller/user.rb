@@ -3,8 +3,13 @@
 module Wpomme
   module Controller
     class User
+      extend Forwardable
+
+      def_delegator :@authentication, :authenticated?
+
       def initialize
         @model = Model::User.new(Database.db)
+        @authentication = Authentication.new
       end
 
       def find_by_email(email_address)

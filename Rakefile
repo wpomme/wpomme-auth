@@ -34,6 +34,18 @@ task :web do
   sh 'cd web/ && rackup'
 end
 
+desc 'Web APIサーバーの起動をE2Eで確認する'
+task :health_check do
+  sh 'bash e2e/health-check.sh'
+end
+
+namespace :e2e do
+  desc '/loginにE2Eテストを実行する'
+  task :login do
+    sh 'bash e2e/login-success.sh'
+  end
+end
+
 desc 'テストデータを投入する'
 task :seeds do
   Wpomme::Controller::User.new.create_mock(Wpomme::Test::USERS)

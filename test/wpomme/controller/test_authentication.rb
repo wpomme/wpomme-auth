@@ -7,12 +7,17 @@ module Wpomme
     include AuthHooks
     include Message
 
-    describe('Authentication') do
+    describe('Controller::Authentication') do
       describe('#authenticated?') do
+        def setup
+          super
+          # loggerがsetup内で動作しないように、テストケースの方でオブジェクトを生成する
+          @auth = Wpomme::Controller::User
+        end
+
         it('メールアカウントとパスワードがデータと同じならtrueを返す') do
           out, = capture_io do
-            authen = Wpomme::Authentication.new
-            actual = authen.authenticated?('example3@example.com', 'password3')
+            actual = @auth.new.authenticated?('example3@example.com', 'password3')
 
             _(actual).must_equal(true)
           end
@@ -22,8 +27,7 @@ module Wpomme
 
         it('パスワードが一致しなければ、falseを返す') do
           out, = capture_io do
-            authen = Wpomme::Authentication.new
-            actual = authen.authenticated?('example@example.com', 'anothor-password')
+            actual = @auth.new.authenticated?('example@example.com', 'anothor-password')
 
             _(actual).must_equal(false)
           end
@@ -33,8 +37,7 @@ module Wpomme
 
         it('メールアカウントの形式が不正なら、falseを返す') do
           out, = capture_io do
-            authen = Wpomme::Authentication.new
-            actual = authen.authenticated?('あ@example.com', 'password')
+            actual = @auth.new.authenticated?('あ@example.com', 'password')
 
             _(actual).must_equal(false)
           end
@@ -44,8 +47,7 @@ module Wpomme
 
         it('アカウントが見つからなければ、falseを返す') do
           out, = capture_io do
-            authen = Wpomme::Authentication.new
-            actual = authen.authenticated?('not_found@example.com', 'password')
+            actual = @auth.new.authenticated?('not_found@example.com', 'password')
 
             _(actual).must_equal(false)
           end
@@ -55,8 +57,7 @@ module Wpomme
 
         it('パスワードが8文字未満なら、falseを返す') do
           out, = capture_io do
-            authen = Wpomme::Authentication.new
-            actual = authen.authenticated?('example@example.com', 'shortps')
+            actual = @auth.new.authenticated?('example@example.com', 'shortps')
 
             _(actual).must_equal(false)
           end
@@ -66,8 +67,7 @@ module Wpomme
 
         it('パスワードが8文字以上なら、trueを返す') do
           out, = capture_io do
-            authen = Wpomme::Authentication.new
-            actual = authen.authenticated?('example4@example.com', 'passwd33')
+            actual = @auth.new.authenticated?('example4@example.com', 'passwd33')
 
             _(actual).must_equal(true)
           end
@@ -77,8 +77,7 @@ module Wpomme
 
         it('パスワードに日本語が混ざっていれば、falseを返す') do
           out, = capture_io do
-            authen = Wpomme::Authentication.new
-            actual = authen.authenticated?('example@example.com', 'abcdefgあ')
+            actual = @auth.new.authenticated?('example@example.com', 'abcdefgあ')
 
             _(actual).must_equal(false)
           end

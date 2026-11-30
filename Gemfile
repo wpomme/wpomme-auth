@@ -10,7 +10,7 @@ gem 'roda', '~> 3.110'
 gem 'sequel', '~> 5.110'
 gem 'sqlite3', '~> 2.10.2'
 
-gem 'irb'
+gem 'irb', '~> 1.19.0'
 gem 'rake', '~> 13.0'
 
 gem 'minitest', '~> 5.16'

@@ -98,7 +98,7 @@ PLATFORMS
 
 DEPENDENCIES
   bcrypt (>= 3.1.22)
-  irb
+  irb (~> 1.19.0)
   minitest (~> 5.16)
   rake (~> 13.0)
   roda (~> 3.110)

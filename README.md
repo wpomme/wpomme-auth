@@ -10,6 +10,10 @@
         - POST /password/update
         - GET  /me or /users/[ID]/profile (Authorization)
 
+### 参考資料
+- rodaのドキュメントのあたりにリンクされていたもの
+    - https://github.com/badosu/Yogurt/wiki/Example:-Adding-authentication
+
 ### 残タスク
 - ログイン機能 /login
 - アカウント登録機能 /signup
