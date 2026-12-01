@@ -28,7 +28,7 @@ module Wpomme
         DB[:users].insert(
           email_address: user[:email_address],
           account_name: user[:account_name],
-          password_digest: Controller.to_hash(user[:password])
+          password_digest: password_digest(user[:password])
         )
       end
 
@@ -47,6 +47,12 @@ module Wpomme
         @user = found
 
         true
+      end
+
+      private
+
+      def password_digest(password)
+        Controller.to_hash(password)
       end
     end
   end
