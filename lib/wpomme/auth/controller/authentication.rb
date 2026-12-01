@@ -5,10 +5,6 @@ module Wpomme
     class Authentication
       include Wpomme::Message
 
-      def initialize
-        @logger = Logger.new($stdout)
-      end
-
       def authenticated?(email_address, input_password)
         return false if validate_before?(input_password, email_address)
 
@@ -25,10 +21,7 @@ module Wpomme
       private
 
       def cond_decides_auth?(cond, bool, message)
-        return false unless cond == bool
-
-        @logger.info(message)
-        true
+        Controller.cond_decides_auth?(cond, bool, message)
       end
 
       def validate_before?(input_password, email_address)
