@@ -22,7 +22,7 @@ module Wpomme
       private
 
       def to_hash(token)
-        Controller::Session.to_hash(token)
+        Controller.to_hash(token)
       end
     end
   end
