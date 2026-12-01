@@ -6,6 +6,10 @@ require 'minitest/test_task'
 require_relative 'lib/wpomme/auth'
 require_relative 'test/mock_data'
 
+require_relative 'script/reloader/file_change_detector'
+require_relative 'script/reloader/reload_printer'
+require_relative 'script/reloader/puma_reloader'
+
 Minitest::TestTask.create
 
 require 'rubocop/rake_task'
@@ -19,19 +23,39 @@ task :metrics do
   sh 'bundle exec rubocop -c .rubocop.metrics.yml -a lib/ test/'
 end
 
-desc 'rake rubocop -aを実行する'
+desc 'Linterの結果を確認する'
 task :lint do
   sh 'bundle exec rubocop -a lib/ test/ web/ Rakefile'
 end
 
-desc 'rake rubocop -Aを実行する'
+desc 'Linterの結果を元に対象のファイルをフォーマットする'
 task :fix do
-  sh 'bundle exec rubocop -A lib/ test/ web/ Rakefile'
+  sh 'bundle exec rubocop -A lib/ test/ web/ config/ Rakefile'
+end
+
+desc '対象のファイル全てにLinterを実行する'
+task :fix_all do
+  sh 'bundle exec rubocop -A lib/ test/ web/ config/ Rakefile Gemfile'
 end
 
 desc 'Web APIサーバーを起動する'
-task :web do
-  sh 'cd web/ && dotenv -f "../.env.development" puma'
+task :start do
+  sh 'bundle exec puma -C config/puma.rb web/config.ru'
+end
+
+desc 'web APIサーバーを停止する'
+task :stop do
+  sh "ps ax | grep puma | grep -v grep | awk '{ print $1 }' | xargs -I@ kill -9 @"
+end
+
+desc 'Web APIサーバーのホットリロードを行う'
+task :reload do
+  director = FileChangeDetector.new(['lib/', 'web/', 'test/'])
+
+  ReloadPrinter.new(director)
+  PumaReloader.new(director, ['rake stop', 'rake start'])
+
+  director.run
 end
 
 desc 'Web APIサーバーの起動をE2Eで確認する'
@@ -39,16 +63,14 @@ task :health_check do
   sh 'bash e2e/health-check.sh'
 end
 
-namespace :e2e do
-  desc '/loginにE2Eテストを実行する。このテストはログインに成功する。'
-  task :login_success do
-    sh 'bash e2e/login-success.sh'
-  end
+desc '/loginにE2Eテストを実行する。このテストはログインに成功する。'
+task :login_success do
+  sh 'bash e2e/login-success.sh'
+end
 
-  desc '/loginにE2Eテストを実行する。このテストはログインに失敗する。'
-  task :login_failed do
-    sh 'bash e2e/login-failed.sh'
-  end
+desc '/loginにE2Eテストを実行する。このテストはログインに失敗する。'
+task :login_failed do
+  sh 'bash e2e/login-failed.sh'
 end
 
 desc 'テストデータを投入する'

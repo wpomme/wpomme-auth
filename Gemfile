@@ -7,6 +7,7 @@ gemspec
 
 gem 'bcrypt', '>= 3.1.22'
 gem 'dotenv', '~> 3.2.0'
+gem 'observer', '~> 0.1.2'
 gem 'puma', '~> 8.1.3'
 gem 'roda', '~> 3.110'
 gem 'sequel', '~> 5.110'

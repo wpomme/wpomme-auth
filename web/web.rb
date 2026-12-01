@@ -5,12 +5,9 @@ require 'wpomme/auth'
 require 'roda'
 require 'roda/session_middleware'
 require 'securerandom'
-require 'dotenv'
 
 module Web
   class App < Roda
-    Dotenv.load('.env.development')
-
     use RodaSessionMiddleware, secret: ENV.fetch('SESSION_SECRET')
     plugin :json
     plugin :json_parser
