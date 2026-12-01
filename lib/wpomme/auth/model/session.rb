@@ -9,7 +9,7 @@ module Wpomme
 
       def create(token, user_id, ip_address: '', user_agent: '')
         session_id = @db[:sessions].insert(
-          token_digest: to_hash(token),
+          token_digest: Controller.to_hash(token),
           ip_address: ip_address,
           user_agent: user_agent
         )
@@ -17,12 +17,6 @@ module Wpomme
           user_id: user_id,
           session_id: session_id
         )
-      end
-
-      private
-
-      def to_hash(token)
-        Controller.to_hash(token)
       end
     end
   end

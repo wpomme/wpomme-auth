@@ -8,7 +8,7 @@ class TestControllerPassword < Minitest::Test
 
     def setup
       super
-      @ps = Wpomme::Controller::Password
+      @ps = Wpomme::Controller::Password.new
     end
 
     describe('#to_hash') do
