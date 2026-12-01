@@ -25,22 +25,17 @@ module Web
 
           r.post 'login' do
             user = Wpomme::Controller::User.new
-            # User Agent
-            # ua = r.user_agent
             email_address = r.params['email_address']
-            response.status = user.authenticated?(email_address, r.params['password']) ? 200 : 401
-            if response.status == 200
-              user_by_email = user.find_by_email(email_address)
-              user_id = user_by_email[:id]
-              ip_address = r.ip || ''
-              user_agent = r.user_agent || ''
-              # TODO: セッションの有効期限などもDBに保存すること
-              session_id = Wpomme::Controller::Session.new.create(user_id, ip_address, user_agent)
+            found = user.login(email_address, r.params['password'])
+            if found
+              response.status = 200
+              session_id = Wpomme::Controller::Session.new.create(found[:id], r.ip || '', r.user_agent || '')
               session['session_id'] = session_id
               return "OK\n"
+            else
+              response.status = 401
+              'Failed'
             end
-
-            'Failed'
           end
         end
       end

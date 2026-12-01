@@ -8,30 +8,82 @@ class TestControllerUser < Minitest::Test
 
     def setup
       super
-      @ctrl = Wpomme::Controller::User.new
+      @user = Wpomme::Controller::User
     end
 
-    describe('#find_by_email') do
-      it('ユーザーが存在する場合、ユーザーのデータが取得できること') do
-        email_address = 'example3@example.com'
+    describe('#login') do
+      it('メールアカウントとパスワードがデータと同じならユーザーの情報を返す') do
+        out, = capture_io do
+          actual = @user.new.login('example2@example.com', 'password2')
 
-        result = @ctrl.find_by_email(email_address)
+          expected = 'hanako'
 
-        actual = result[:account_name]
+          _(actual[:account_name]).must_equal(expected)
+        end
 
-        expected = 'yamada'
-
-        _(actual).must_equal(expected)
+        _(out).must_include('')
       end
 
-      it('ユーザーが存在しない場合、が取得できること') do
-        email_address = 'does_not_exist@example.com'
+      it('パスワードが一致しなければ、falseを返す') do
+        out, = capture_io do
+          actual = @user.new.login('example@example.com', 'anothor-password')
 
-        actual = @ctrl.find_by_email(email_address)
+          _(actual).must_equal(false)
+        end
 
-        expected = false
+        _(out).must_include(Wpomme::Message::PWS_ARE_NOT_SAME)
+      end
 
-        _(actual).must_equal(expected)
+      it('メールアカウントの形式が不正なら、falseを返す') do
+        out, = capture_io do
+          actual = @user.new.login('あ@example.com', 'password')
+
+          _(actual).must_equal(false)
+        end
+
+        _(out).must_include(Wpomme::Message::EMAIL_IS_NOT_VALID)
+      end
+
+      it('アカウントが見つからなければ、falseを返す') do
+        out, = capture_io do
+          actual = @user.new.login('not_found@example.com', 'password')
+
+          _(actual).must_equal(false)
+        end
+
+        _(out).must_include(Wpomme::Message::ACCOUNT_NOT_FOUND)
+      end
+
+      it('パスワードが8文字未満なら、falseを返す') do
+        out, = capture_io do
+          actual = @user.new.login('example@example.com', 'shortps')
+
+          _(actual).must_equal(false)
+        end
+
+        _(out).must_include(Wpomme::Message::PW_IS_TOO_SHORT)
+      end
+
+      it('パスワードが8文字以上なら、trueを返す') do
+        out, = capture_io do
+          actual = @user.new.login('example4@example.com', 'passwd33')
+
+          expected = 'suzuki'
+
+          _(actual[:account_name]).must_equal(expected)
+        end
+
+        _(out).must_equal('')
+      end
+
+      it('パスワードに日本語が混ざっていれば、falseを返す') do
+        out, = capture_io do
+          actual = @user.new.login('example@example.com', 'abcdefgあ')
+
+          _(actual).must_equal(false)
+        end
+
+        _(out).must_include(Wpomme::Message::PW_IS_ASCII_ONLY)
       end
     end
   end

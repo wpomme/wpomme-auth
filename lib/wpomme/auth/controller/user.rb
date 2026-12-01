@@ -3,16 +3,42 @@
 module Wpomme
   module Controller
     class User
-      extend Forwardable
+      include Message
 
-      def_delegator :@authentication, :authenticated?
+      def login(email_address, input_password)
+        return false unless authenticated?(email_address, input_password)
 
-      def initialize
-        @authentication = Authentication.new
+        @user_found_by_email
       end
 
-      def user_id(email_address)
-        find_by_email(email_address)
+      def create(user)
+        DB[:users].insert(
+          email_address: user[:email_address],
+          account_name: user[:account_name],
+          password_digest: password_digest(user[:password])
+        )
+      end
+
+      private
+
+      def authenticated?(email_address, input_password)
+        return false if validate_before?(input_password, email_address)
+
+        find_user_and_check_password?(input_password, email_address)
+      end
+
+      def find_user_and_check_password?(input_password, email_address)
+        found = find_by_email(email_address)
+
+        return false if cond_decides_auth?(found == false, true, Message::ACCOUNT_NOT_FOUND)
+
+        decrypted_password = Controller.to_plain(found[:password_digest])
+
+        return false if cond_decides_auth?(decrypted_password == input_password, false, Message::PWS_ARE_NOT_SAME)
+
+        @user_found_by_email = found
+
+        true
       end
 
       def find_by_email(email_address)
@@ -24,35 +50,18 @@ module Wpomme
         false
       end
 
-      def create(user)
-        DB[:users].insert(
-          email_address: user[:email_address],
-          account_name: user[:account_name],
-          password_digest: password_digest(user[:password])
-        )
-      end
-
-      def self.find_user_and_check_password?(input_password, email_address)
-        ctrl = new
-
-        found = ctrl.find_by_email(email_address)
-
-        return false if Controller.cond_decides_auth?(found == false, true, Message::ACCOUNT_NOT_FOUND)
-
-        decrypted_password = Controller.to_plain(found[:password_digest])
-
-        return false if Controller.cond_decides_auth?(decrypted_password == input_password, false, Message::PWS_ARE_NOT_SAME)
-
-        # NOTE: authenticated?メソッドをbooleanではなく、false | user_idを返す設計にする？
-        @user = found
-
-        true
-      end
-
-      private
-
       def password_digest(password)
         Controller.to_hash(password)
+      end
+
+      def cond_decides_auth?(cond, bool, message)
+        Controller.cond_decides_auth?(cond, bool, message)
+      end
+
+      def validate_before?(input_password, email_address)
+        cond_decides_auth?(input_password.length < 8, true, PW_IS_TOO_SHORT)
+        cond_decides_auth?(input_password.ascii_only?, false, Message::PW_IS_ASCII_ONLY)
+        cond_decides_auth?(URI::MailTo::EMAIL_REGEXP.match?(email_address), false, Message::EMAIL_IS_NOT_VALID)
       end
     end
   end
