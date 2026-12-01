@@ -7,8 +7,4 @@ require 'minitest/autorun'
 require_relative 'mock_data'
 
 module AuthHooks
-  def setup
-    super
-    @db = Wpomme::Database.db
-  end
 end

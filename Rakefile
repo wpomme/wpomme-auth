@@ -75,12 +75,10 @@ end
 
 desc 'テストデータを投入する'
 task :seeds do
-  db = Wpomme::Database.db
-  Wpomme::Database::Setup.new(db).execute(Wpomme::Test::USERS, Wpomme::Test::SESSIONS)
+  Wpomme::Database::Setup.new.execute(Wpomme::Test::USERS, Wpomme::Test::SESSIONS)
 end
 
 desc 'テストDBを再構築する'
 task :prepare do
-  db = Wpomme::Database.db
-  Wpomme::Database::Setup.new(db).prepare
+  Wpomme::Database::Setup.new.prepare
 end

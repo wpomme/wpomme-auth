@@ -23,15 +23,7 @@ module Wpomme
       end
     }.freeze
 
-    def self.db(database_path: Wpomme::DATABASE_PATH)
-      @db ||= Wpomme::Database::Prepare.execute(database_path: database_path)
-    end
-
     class Setup
-      def initialize(db)
-        @db = db
-      end
-
       def execute(users, sessions)
         prepare
         # create_user(mock_data)
@@ -53,10 +45,10 @@ module Wpomme
 
       # テスト用のみ
       def create_user(users)
-        @model = Model::User.new(Database.db)
+        @ctrl = Controller::User.new
 
         users.map do |user|
-          @model.create(user)
+          @ctrl.create(user)
         end
       end
 
@@ -75,13 +67,13 @@ module Wpomme
       # テーブルを作成する順番と逆に削除する
       def drop_tables_if_exist
         TABLE_NAMES.reverse.each do |table_name|
-          @db.drop_table(table_name) if @db.table_exists?(table_name)
+          DB.drop_table(table_name) if DB.table_exists?(table_name)
         end
       end
 
       def create_tables
         TABLE_NAMES.map do |table_name|
-          @db.create_table table_name, &to_schema(table_name)
+          DB.create_table table_name, &to_schema(table_name)
         end
       end
 

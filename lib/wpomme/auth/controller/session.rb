@@ -4,7 +4,7 @@ module Wpomme
   module Controller
     class Session
       def initialize
-        @model = Model::Session.new(Database.db)
+        @model = Model::Session.new
       end
 
       def create(user_id, ip_address, user_agent)

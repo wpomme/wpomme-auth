@@ -8,8 +8,6 @@ module Wpomme
       def_delegator :@authentication, :authenticated?
 
       def initialize
-        @db = Database.db
-        @model = Model::User.new(@db)
         @authentication = Authentication.new
       end
 
@@ -18,7 +16,7 @@ module Wpomme
       end
 
       def find_by_email(email_address)
-        user = @db[:users]
+        user = DB[:users]
           .where(email_address: email_address)
 
         return user.first unless user.empty?
@@ -26,15 +24,8 @@ module Wpomme
         false
       end
 
-      # テスト用のみに限定したい
-      def create_mock(users)
-        users.map do |user|
-          create(user)
-        end
-      end
-
       def create(user)
-        @db[:users].insert(
+        DB[:users].insert(
           email_address: user[:email_address],
           account_name: user[:account_name],
           password_digest: Controller.to_hash(user[:password])

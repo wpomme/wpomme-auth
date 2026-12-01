@@ -17,10 +17,10 @@ require_relative 'auth/controller/authentication'
 require_relative 'auth/controller/user'
 require_relative 'auth/controller/session'
 require_relative 'auth/database/setup'
-require_relative 'auth/database/prepare'
 
 module Wpomme
   DATABASE_PATH = File.expand_path('../../db/auth_db', __dir__)
+  DB = Sequel.sqlite(Wpomme::DATABASE_PATH)
   Dotenv.load('.env.development')
 
   module Auth
