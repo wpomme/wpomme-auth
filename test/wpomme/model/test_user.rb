@@ -27,7 +27,7 @@ module Wpomme
       end
 
       describe('#find_for_login') do
-        it('引数で受け取ったメールアドレスがDBにあれば、idとpassword_digestがキーとなる値を返す') do
+        it('引数で受け取ったメールアドレスがDBにあれば、そのレコードの一部を返す') do
           valid_param = 'example2@example.com'
 
           actual = @model.find_for_login(valid_param)

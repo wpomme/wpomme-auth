@@ -10,6 +10,15 @@ module Wpomme
         super
         validates_unique :token_digest
       end
+
+      dataset_module do
+        def find_user(session)
+          select(:email_address, :account_name)
+            .association_join(:users)
+            .where(token_digest: session[:token_digest])
+            .first
+        end
+      end
     end
   end
 end

@@ -38,6 +38,7 @@ module Web
           end
 
           r.get 'me' do
+            # NOTE: クライアントにプラグインの名前を見せない方がいい
             server_session = r.cookies['roda.session']
             client_session = request.cookies['roda.session']
 
