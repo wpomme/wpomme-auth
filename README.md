@@ -17,18 +17,20 @@
 
 #### TODO
 - pumaにホットリロードを導入する
+    - 参考資料(rodaのREADME)
+    - https://github.com/jeremyevans/roda/blob/master/README.rdoc#code-reloading
 
-- Sessionsテーブルを拡張する
-    - expires_atなど
+- database => schema, seed, migrationに分割する
+    - railsに合わせて/db/schema.rb, /db/seeds.rb, /db/migrate/にする
+        - migrate/以下は1_...の形にする
 
 - API設計: 最小限のAPIだけ作成する
     - Base: /api/v1/
+        - [x] POST /login
         - POST /logout (Use Sessions)
         - POST /signup (Use Email)
         - POST /password/update
         - GET  /me or /users/[ID]/profile (Authorization)
-        - POST /login
-            - (ログイン中にPOST /loginした場合、セッションをrotatedしてもいいかも)
 
 ### 参考資料
 - Roda::RodaPlugins::Sessions
@@ -60,3 +62,11 @@
 
 - Authorizationクラスの作成
     - リソースへのアクセス権限への制御
+
+### 開発用
+- mailpit
+```bash
+# 起動と停止
+brew services start mailpit
+brew services stop mailpit
+```

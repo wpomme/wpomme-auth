@@ -26,7 +26,6 @@ module Wpomme
     class Setup
       def execute(users, sessions)
         prepare
-        # create_user(mock_data)
         create_test_database(users, sessions)
       end
 
@@ -39,28 +38,13 @@ module Wpomme
       private
 
       def create_test_database(users, sessions)
-        user_ids = create_user(users)
-        create_session(user_ids, sessions)
+        create_user_session(users, sessions)
       end
 
-      # テスト用のみ
-      def create_user(users)
-        @ctrl = Controller::User.new
-
-        users.map do |user|
-          @ctrl.create(user)
-        end
-      end
-
-      # テスト用のみ
-      # FIXME: 各ユーザーについて、全員同じセッション情報を持っている状態になってしまう
-      def create_session(user_ids, sessions)
-        @ctl = Controller::Session.new
-
-        user_ids.map do |user_id|
-          sessions.map do |session|
-            @ctl.create(user_id, session[:ip_address], session[:user_agent])
-          end
+      # テスト用
+      def create_user_session(users, sessions)
+        users.map.with_index do |user, index|
+          Wpomme::Controller::User.new.create(user: user, session: sessions[index])
         end
       end
 

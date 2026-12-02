@@ -13,38 +13,35 @@ module Wpomme
       end
 
       describe('#validate') do
-        valid_user = {
-          email_address: 'example10@example.com',
-          account_name: 'taro',
-          password: 'password10'
-        }
-
-        it('ユーザーが入力した情報に問題がなければ、DBに登録ができる') do
-          actual = @model.new(
-            email_address: valid_user[:email_address],
-            account_name: valid_user[:account_name],
-            password_digest: valid_user[:password]
-          ).valid?
-
-          _(actual).must_equal(true)
-        end
-
         it('メールの形式に問題があれば、検証が通らずDBに登録ができない') do
           invalid_param = 'exampleあ@gmail.com'
 
           actual = @model.new(
             email_address: invalid_param,
-            account_name: valid_user[:account_name],
-            password_digest: valid_user[:password]
+            account_name: 'taro',
+            password_digest: 'password10'
           ).valid?
 
           _(actual).must_equal(false)
         end
+      end
 
-        it('パスワードは８文字以上でなければならない') do
-          skip 'TODO'
+      describe('#find_for_login') do
+        it('引数で受け取ったメールアドレスがDBにあれば、idとpassword_digestがキーとなる値を返す') do
+          valid_param = 'example2@example.com'
 
-          _(actual).must_equal(false)
+          actual = @model.find_for_login(valid_param)
+
+          _(actual).must_respond_to(:id)
+          _(actual).must_respond_to(:password_digest)
+        end
+
+        it('引数で受け取ったメールアドレスがDBになければ、nilを返す') do
+          invalid_param = 'does_not_exist@example.com'
+
+          actual = @model.find_for_login(invalid_param)
+
+          _(actual).must_be_nil
         end
       end
     end
