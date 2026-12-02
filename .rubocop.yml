@@ -6,7 +6,10 @@ AllCops:
     - 'playground/**/*'
 
 # 行の長さ（デフォルト: 120）
+# テストデータのセッショントークンはある程度の長さが必要であるため除外する
 Layout/LineLength:
+  Exclude:
+    - 'test/mock_data.rb'
   Max: 160
   AllowedPatterns:
     # コメント行は除外

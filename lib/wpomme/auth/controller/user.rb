@@ -10,9 +10,6 @@ module Wpomme
       end
 
       def create(user:, session:)
-        token = ENV.fetch('SESSION_SECRET')
-        session[:token_digest] = Controller.to_hash(token)
-
         user_attrs = user.slice(:email_address, :account_name)
         user_attrs[:password_digest] = Controller.to_hash(user[:password])
 

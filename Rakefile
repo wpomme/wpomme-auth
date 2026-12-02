@@ -73,6 +73,11 @@ task :login_failed do
   sh 'bash e2e/login-failed.sh'
 end
 
+desc '/meにE2Eテストを実行する。'
+task :me do
+  sh 'bash e2e/me.sh'
+end
+
 desc 'テストデータを投入する'
 task :seeds do
   Wpomme::Database::Setup.new.execute(Wpomme::Test::USERS, Wpomme::Test::SESSIONS)

@@ -33,6 +33,9 @@
         - GET  /me or /users/[ID]/profile (Authorization)
 
 ### 参考資料
+- Rack::Session README
+    - RodaのセッションはRackのセッションがベースとなっており、こちらのドキュメントの方が実際の実装に適っている
+    - https://github.com/rack/rack-session
 - Roda::RodaPlugins::Sessions
     - https://roda.jeremyevans.net/rdoc/classes/Roda/RodaPlugins/Sessions.html
 - rodaのドキュメンにリンクされていた資料: Example: Adding authentication
