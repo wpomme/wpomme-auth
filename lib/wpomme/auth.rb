@@ -15,6 +15,7 @@ require_relative 'auth/controller/controller'
 require_relative 'auth/controller/password'
 require_relative 'auth/controller/user'
 require_relative 'auth/controller/session'
+require_relative 'auth/controller/mail'
 require_relative 'auth/database/setup'
 
 module Wpomme

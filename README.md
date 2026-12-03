@@ -28,9 +28,19 @@
 
 #### mailpit
 ```bash
-# 起動と停止
-brew services start mailpit
-brew services stop mailpit
+# mailpitはstarttlsを使って起動させる
+# ローカルに作成した自己署名証明書を指定する
+mailpit --smtp-tls-cert /path/to/cert.pem --smtp-tls-key /path/to/key.pem
+
+# Web UIにアクセス
+http://localhost:8025
+
+# maiplitを使って開発用メールを送信してみる
+mailpit sendmail < mail/example.txt
+
+# Rubyから開発用のメールを送信する
+bundle console
+Wpomme::Controller::Mail.send
 ```
 
 ### メモ
