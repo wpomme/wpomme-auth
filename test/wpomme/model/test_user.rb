@@ -44,6 +44,24 @@ module Wpomme
           _(actual).must_be_nil
         end
       end
+
+      describe('#find_by_email') do
+        it('引数で受け取ったメールアドレスがDBにあれば、trueを返す') do
+          valid_param = 'example2@example.com'
+
+          actual = @model.registered?(valid_param)
+
+          _(actual).must_equal(true)
+        end
+
+        it('引数で受け取ったメールアドレスがDBになければ、falseを返す') do
+          invalid_param = 'does_not_exist@example.com'
+
+          actual = @model.registered?(invalid_param)
+
+          _(actual).must_equal(false)
+        end
+      end
     end
   end
 end

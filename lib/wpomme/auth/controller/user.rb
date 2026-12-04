@@ -5,7 +5,15 @@ module Wpomme
     class User
       include Message
 
+      def register(num, user, session)
+        return false unless @num == num
+
+        create(user: user, session: session)
+      end
+
       def pre_register(email_address)
+        return false unless Wpomme::Model.registered?(email_address)
+
         @num = SecureRandom.random_number(900_000) + 100_000
         Wpomme::Controller::Mail.pre_register(email_address, @num)
       end

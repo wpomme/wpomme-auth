@@ -39,6 +39,18 @@ module Web
             end
           end
 
+          r.put 'pre-register' do
+            result = Wpomme::Controller::User.new.pre_register(r.params['email_address'])
+
+            if result
+              response.status = 202
+              { status: 'Accepted' }
+            else
+              response.status = 409
+              { status: 'Conflict', error_message: 'このメールアカウントは既に使用されています。' }
+            end
+          end
+
           r.get 'me' do
             ctrl = Wpomme::Controller::Session
             # NOTE: クライアントにプラグインの名前を見せない方がいい

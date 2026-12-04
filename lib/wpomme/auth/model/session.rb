@@ -8,6 +8,7 @@ module Wpomme
 
       def validate
         super
+        autoincrementing_primary_key
         validates_unique :token_digest
       end
 
