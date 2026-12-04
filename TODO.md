@@ -9,8 +9,10 @@
 
 - API設計: 最小限のAPIだけ作成する
     - Base: /api/v1/
-        - POST /logout (Use Sessions)
+        - POST /logout
         - POST /signup (Use Email)
+            - /pre-register (仮登録)
+            - /verify (本登録)
         - POST /password/update
         - [x] POST /login
         - [x] GET /me

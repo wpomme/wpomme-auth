@@ -18,5 +18,6 @@ gem 'irb', '~> 1.19.0'
 gem 'rake', '~> 13.0'
 
 gem 'minitest', '~> 5.16'
+gem 'minitest-mock', '~> 5.27.0'
 
 gem 'rubocop', '~> 1.21'

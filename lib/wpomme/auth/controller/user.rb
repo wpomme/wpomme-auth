@@ -5,6 +5,11 @@ module Wpomme
     class User
       include Message
 
+      def pre_register(email_address)
+        @num = SecureRandom.random_number(900_000) + 100_000
+        Wpomme::Controller::Mail.pre_register(email_address, @num)
+      end
+
       def login(email_address, input_password)
         authenticated(email_address, input_password)
       end

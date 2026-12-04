@@ -1,31 +1,59 @@
 # frozen_string_literal: true
 
 require 'net/smtp'
+require 'date'
 
 module Wpomme
   module Controller
     class Mail
-      def self.send(host: 'localhost', port: 1025)
-        mail_str = <<~END_OF_MAIL
-          From: 佐藤　博 <aaa@example.com>
-          To: 高橋 光 <to@example.net>
-          Subject: メール送受信テスト
-          Date: Mon, 3 Dec 2026 10:26:43 +0900
-          Message-Id: <unique.message.id.string@yourhost.example.com>
+      attr_reader :smtp
 
-          This is a test mail.
-          メールの送受信テストです。
-        END_OF_MAIL
+      PRE_REGISTER_MAIL = <<~END_OF_PRE_REGISTER
+        From: アカウント管理者 <from_str>
+        To: アカウント仮登録ユーザー <to_str>
+        Subject: アカウント仮登録のお知らせ
+        Date: date_str
+        Message-Id: <message_id_str>
+
+        アカウントを登録するには次の数字６桁をフォームに記入してください。
+        num_str
+      END_OF_PRE_REGISTER
+
+      def self.pre_register(to_address, num_str)
+        now = Time.now.strftime('%a, %-d %b %Y %H:%M:%S %z')
+        domain = "#{@host}:#{@port}"
+        from_address = "sender@#{domain}"
+
+        mail_str = PRE_REGISTER_MAIL
+          .sub('from_str', from_address)
+          .sub('to_str', to_address)
+          .sub('date_str', now)
+          .sub('message_id_str', "id@#{domain}")
+          .sub('num_str', num_str)
+
+        # Kernel#sendが呼び出されてしまうことを防ぐためseld.classを付ける
+        send(mail_str, from_address, to_address)
+      end
+
+      def self.send(mail_str, from_address, to_address)
+        new.smtp.start(@host) do |smtp|
+          smtp.send_message(mail_str, from_address, to_address)
+        end
+      end
+
+      def initialize(host: 'localhost', port: 1025)
+        @host = host
+        @port = port
+
         # NOTE: 自己署名証明書付きのメールを送信するため
         # 本番機では検証を有効にすること
         context = OpenSSL::SSL::SSLContext.new
         context.verify_mode = OpenSSL::SSL::VERIFY_NONE
 
-        smtp = Net::SMTP.new(host, port)
+        smtp = Net::SMTP.new(@host, @port)
         smtp.enable_starttls(context)
-        smtp.start(host) do |smtp|
-          smtp.send_message mail_str, 'sender@example.com', 'to@example.com'
-        end
+
+        @smtp = smtp
       end
     end
   end
