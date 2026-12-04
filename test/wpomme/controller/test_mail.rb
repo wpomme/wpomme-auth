@@ -17,7 +17,7 @@ class TestControllerMail < Minitest::Test
       it('Mail.sendが呼び出されること') do
         called = false
 
-        @mail.stub(:send, ->(*_args) { called = true }) do
+        @mail.stub(:send, ->(*) { called = true }) do
           @mail.pre_register('to@example.com', '123456')
         end
 

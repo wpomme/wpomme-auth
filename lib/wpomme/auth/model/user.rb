@@ -27,6 +27,18 @@ module Wpomme
             .where(email_address: email_address)
             .any?
         end
+
+        def delete_from_email(email_address)
+          user = where(email_address: email_address).first
+          return 0 unless user
+
+          session_ids = Wpomme::DB[:users_sessions].where(user_id: user.id).select_map(:session_id)
+
+          Wpomme::DB[:users_sessions].where(user_id: user.id).delete
+          Wpomme::DB[:sessions].where(id: session_ids).delete unless session_ids.empty?
+
+          user.delete
+        end
       end
     end
   end

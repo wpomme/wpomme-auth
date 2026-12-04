@@ -10,6 +10,7 @@ module Web
   class App < Roda
     # 604800 = 7 * 24 * 60 * 60 (7日間)
     use RodaSessionMiddleware, secret: ENV.fetch('SESSION_SECRET'), max_age: 604_800
+    plugin :all_verbs
     plugin :json
     plugin :json_parser
 
@@ -25,7 +26,7 @@ module Web
           end
 
           r.post 'login' do
-            user_id = Wpomme::Controller::User.new.login(r.params['email_address'], r.params['password'])
+            user_id = Wpomme::Controller::User.new(email_address: r.params['email_address'], password: r.params['password']).login
             if user_id
               response.status = 200
               # トークンを生成する
@@ -53,10 +54,23 @@ module Web
           end
 
           r.put 'pre-register' do
-            result = Wpomme::Controller::User.new.pre_register(r.params['email_address'])
+            result = Wpomme::Controller::User.new(email_address: r.params['email_address']).pre_register
 
             if result
               response.status = 202
+              { status: 'Accepted' }
+            else
+              response.status = 409
+              { status: 'Conflict', error_message: 'このメールアカウントは既に使用されています。' }
+            end
+          end
+
+          r.put 'register' do
+            result = Wpomme::Controller::User.new.register(auth_code: r.params['authentication_code'], ip_address: r.ip, user_agent: r.user_agent)
+
+            if result
+              response.status = 202
+              session['token'] = result.to_h[:token_digest]
               { status: 'Accepted' }
             else
               response.status = 409

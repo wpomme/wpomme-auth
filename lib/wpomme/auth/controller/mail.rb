@@ -22,7 +22,7 @@ module Wpomme
       def self.pre_register(to_address, num_str)
         now = Time.now.strftime('%a, %-d %b %Y %H:%M:%S %z')
         domain = "#{@host}:#{@port}"
-        from_address = "sender@#{domain}"
+        from_address = 'sender@example.com'
         message_id = "#{SecureRandom.hex(8)}@#{domain}"
 
         mail_str = PRE_REGISTER_MAIL
@@ -30,7 +30,7 @@ module Wpomme
           .sub('to_str', to_address)
           .sub('date_str', now)
           .sub('message_id_str', message_id)
-          .sub('num_str', num_str)
+          .sub('num_str', num_str.to_s)
 
         # Kernel#sendが呼び出されてしまうことを防ぐためseld.classを付ける
         send(mail_str, from_address, to_address)

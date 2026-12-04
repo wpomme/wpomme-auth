@@ -78,6 +78,11 @@ task :me do
   sh 'bash e2e/me.sh'
 end
 
+desc '/pre-registerにE2Eテストを実行する。'
+task :pre_register do
+  sh 'bash e2e/pre-register.sh'
+end
+
 desc 'テストデータを投入する'
 task :seeds do
   Wpomme::Database::Setup.new.execute(Wpomme::Test::USERS, Wpomme::Test::SESSIONS)

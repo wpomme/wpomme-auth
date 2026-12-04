@@ -44,7 +44,7 @@ module Wpomme
       # テスト用
       def create_user_session(users, sessions)
         users.map.with_index do |user, index|
-          Wpomme::Controller::User.new.create(user: user, session: sessions[index])
+          Wpomme::Controller::User.create_mock(user: user, session: sessions[index])
         end
       end
 

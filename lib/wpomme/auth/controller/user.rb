@@ -5,24 +5,49 @@ module Wpomme
     class User
       include Message
 
-      def register(num, user, session)
-        return false unless @num == num
-
-        create(user: user, session: session)
+      def initialize(email_address: '', account_name: '', password: '')
+        @model = Wpomme::Model::User
+        @email_address = email_address
+        @account_name = account_name
+        @password = password
       end
 
-      def pre_register(email_address)
-        return false unless Wpomme::Model.registered?(email_address)
-
-        @num = SecureRandom.random_number(900_000) + 100_000
-        Wpomme::Controller::Mail.pre_register(email_address, @num)
+      def to_h
+        { email_address: @email_address, account_name: @account_name, password: @password }
       end
 
-      def login(email_address, input_password)
-        authenticated(email_address, input_password)
+      def register(auth_code, ip_address, user_agent)
+        return false unless @auth_code == auth_code
+
+        create(ip_address: ip_address, user_agent: user_agent)
       end
 
-      def create(user:, session:)
+      def pre_register
+        return false unless @model.registered?(@email_address)
+
+        @auth_code = SecureRandom.random_number(900_000) + 100_000
+        # NOTE* メールが送信できなければ、その例外を捉えること
+        Wpomme::Controller::Mail.pre_register(@email_address, @auth_code)
+      end
+
+      def login
+        authenticated
+      end
+
+      # NOTE: セッションの方を返してしまうことに注意
+      def create(ip_address:, user_agent:)
+        validate_before?
+
+        user_attrs = { email_address: @email_address, account_name: @account_name }
+        user_attrs[:password_digest] = Controller.to_hash(to_h[:password])
+
+        session = Wpomme::Controller::Session.new(ip_address: ip_address, user_agent: user_agent).to_h
+
+        @model.create(user_attrs).add_session(session)
+      end
+
+      # NOTE: will deprecated
+      def self.create_mock(user:, session:)
         user_attrs = user.slice(:email_address, :account_name)
         user_attrs[:password_digest] = Controller.to_hash(user[:password])
 
@@ -31,35 +56,31 @@ module Wpomme
 
       private
 
-      def authenticated(email_address, input_password)
-        return false if validate_before?(input_password)
+      def authenticated
+        return false if validate_before?
 
-        find_user_and_check_password(input_password, email_address)
+        find_user_and_check_password
       end
 
-      def find_user_and_check_password(input_password, email_address)
-        found = find_by_email(email_address)
+      def find_user_and_check_password
+        found = @model.find_for_login(@email_address)
 
         return false if cond_decides_auth?(found.nil?, true, Message::ACCOUNT_NOT_FOUND)
 
         decrypted_password = Controller.to_plain(found[:password_digest])
 
-        return false if cond_decides_auth?(decrypted_password == input_password, false, Message::PWS_ARE_NOT_SAME)
+        return false if cond_decides_auth?(decrypted_password == @password, false, Message::PWS_ARE_NOT_SAME)
 
         found[:id]
-      end
-
-      def find_by_email(email_address)
-        Wpomme::Model::User.find_for_login(email_address)
       end
 
       def cond_decides_auth?(cond, bool, message)
         Controller.cond_decides_auth?(cond, bool, message)
       end
 
-      def validate_before?(input_password)
-        cond_decides_auth?(input_password.length < 8, true, PW_IS_TOO_SHORT)
-        cond_decides_auth?(input_password.ascii_only?, false, Message::PW_IS_ASCII_ONLY)
+      def validate_before?
+        cond_decides_auth?(@password.length < 8, true, PW_IS_TOO_SHORT)
+        cond_decides_auth?(@password.ascii_only?, false, Message::PW_IS_ASCII_ONLY)
       end
     end
   end
