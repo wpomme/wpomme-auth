@@ -34,15 +34,18 @@ class TestControllerUser < Minitest::Test
     end
 
     describe('#pre_register') do
-      it('email_addressが登録されていれば、Mail#pre_registerが呼び出されること') do
-        email_address = 'example2@example.com'
+      it('email_addressが登録されていなければ、Mail#pre_registerが呼び出されること') do
+        email_address = 'new@example.com'
+        auth_code = 123_456
+
+        Wpomme::Model::User.delete_from_email(email_address)
 
         user = @user.new(email_address: email_address)
 
         called = false
 
         Wpomme::Controller::Mail.stub(:pre_register, ->(*) { called = true }) do
-          user.pre_register
+          user.pre_register(auth_code)
         end
 
         _(called).must_equal(true)

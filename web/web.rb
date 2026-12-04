@@ -54,10 +54,13 @@ module Web
           end
 
           r.put 'pre-register' do
-            result = Wpomme::Controller::User.new(email_address: r.params['email_address']).pre_register
+            auth_code = SecureRandom.random_number(900_000) + 100_000
+            result = Wpomme::Controller::User.new(email_address: r.params['email_address']).pre_register(auth_code)
 
             if result
               response.status = 202
+              session['auth_code'] = auth_code
+              session['email_address'] = r.params['email_address']
               { status: 'Accepted' }
             else
               response.status = 409
@@ -66,15 +69,17 @@ module Web
           end
 
           r.put 'register' do
-            result = Wpomme::Controller::User.new.register(auth_code: r.params['authentication_code'], ip_address: r.ip, user_agent: r.user_agent)
+            result = Wpomme::Controller::User
+              .new(email_address: session['email_address'], account_name: r.params['account_name'], password: r.params['password'])
+              .register(session['auth_code'], r.params['auth_code'], r.ip, r.user_agent)
 
             if result
               response.status = 202
-              session['token'] = result.to_h[:token_digest]
+              session['token'] = result[:token_digest]
               { status: 'Accepted' }
             else
               response.status = 409
-              { status: 'Conflict', error_message: 'このメールアカウントは既に使用されています。' }
+              { status: 'Conflict', error_message: '認証番号が違います。' }
             end
           end
         end

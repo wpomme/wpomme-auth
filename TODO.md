@@ -10,9 +10,9 @@
 - API設計: 最小限のAPIだけ作成する
     - Base: /api/v1/
         - POST /logout
-        - [i] PUT /pre-register (仮登録) <- E2E作成~メール送信エラーまで
-        - [i] PUT /register (本登録)
         - POST /password/update
+        - [x] PUT /pre-register (仮登録)
+        - [x] PUT /register (本登録)
         - [x] POST /login
         - [x] GET /me
 

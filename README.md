@@ -7,6 +7,9 @@
 2. 認可機能
     - GET /api/v1/meにアクセスする
         - cookieの値だけで、該当のユーザーの情報がわかる
+3. アカウント登録機能
+    1. PUT /api/v1/pre-registerにアクセスする
+    2. メールに届いた認証番号を元に、PUT /api/v1/registerにアクセスする
 
 ### 参考資料
 - Rack::Session README

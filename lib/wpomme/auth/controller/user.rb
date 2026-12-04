@@ -16,18 +16,18 @@ module Wpomme
         { email_address: @email_address, account_name: @account_name, password: @password }
       end
 
-      def register(auth_code, ip_address, user_agent)
-        return false unless @auth_code == auth_code
+      def register(generated_auth_code, input_auth_code, ip_address, user_agent)
+        return false if generated_auth_code != input_auth_code.to_i
 
+        # NOTE: ユーザーが作成できなければ、その例外を捉えること
         create(ip_address: ip_address, user_agent: user_agent)
       end
 
-      def pre_register
-        return false unless @model.registered?(@email_address)
+      def pre_register(auth_code)
+        return false if @model.registered?(@email_address)
 
-        @auth_code = SecureRandom.random_number(900_000) + 100_000
-        # NOTE* メールが送信できなければ、その例外を捉えること
-        Wpomme::Controller::Mail.pre_register(@email_address, @auth_code)
+        # NOTE: メールが送信できなければ、その例外を捉えること
+        Wpomme::Controller::Mail.pre_register(@email_address, auth_code)
       end
 
       def login

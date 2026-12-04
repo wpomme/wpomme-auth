@@ -63,24 +63,36 @@ task :health_check do
   sh 'bash e2e/health-check.sh'
 end
 
-desc '/loginにE2Eテストを実行する。このテストはログインに成功する。'
+desc '/loginにE2Eテストを実行する。このテストはログインに成功する'
 task :login_success do
   sh 'bash e2e/login-success.sh'
 end
 
-desc '/loginにE2Eテストを実行する。このテストはログインに失敗する。'
+desc '/loginにE2Eテストを実行する。このテストはログインに失敗する'
 task :login_failed do
   sh 'bash e2e/login-failed.sh'
 end
 
-desc '/meにE2Eテストを実行する。'
+desc '/meにE2Eテストを実行する'
 task :me do
   sh 'bash e2e/me.sh'
 end
 
-desc '/pre-registerにE2Eテストを実行する。'
+desc '/pre-registerにE2Eテストを実行する'
 task :pre_register do
   sh 'bash e2e/pre-register.sh'
+end
+
+desc '/registerにE2Eテストを実行する。AUTH_CODEを入力待ちで受け取る'
+task :register do
+  print 'AUTH_CODE: '
+  auth_code = $stdin.gets.chomp
+  sh "bash e2e/register.sh #{auth_code}"
+end
+
+desc 'E2Eのregister, pre-registerで使用したメールアカウントをDBから削除する'
+task :reset_register do
+  puts Wpomme::Model::User.delete_from_email('register.e2e@example.com')
 end
 
 desc 'テストデータを投入する'
