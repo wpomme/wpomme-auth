@@ -2,7 +2,6 @@
 
 require 'net/smtp'
 require 'date'
-require 'securerandom'
 
 module Wpomme
   module Controller

@@ -3,16 +3,23 @@
 module Wpomme
   module Controller
     class Session
-      def initialize
+      def initialize(ip_address: '', user_agent: '', token_digest: SecureRandom.hex(32))
         @model = Wpomme::Model::Session
+        @token_digest = token_digest
+        @ip_address = ip_address
+        @user_agent = user_agent
       end
 
-      def create(user_id, session)
-        @model.create(session).add_user(user_id)
+      def create(user_id)
+        @model.create(to_h).add_user(user_id)
       end
 
-      def find_user(session)
-        @model.find_user(session)
+      def find_user
+        @model.find_user(to_h)
+      end
+
+      def to_h
+        { token_digest: @token_digest, ip_address: @ip_address, user_agent: @user_agent }
       end
 
       # サーバー側のセッションとクライアント側のセッションが同じ文字列であることを確認する

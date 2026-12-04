@@ -29,13 +29,26 @@ module Web
             if user_id
               response.status = 200
               # トークンを生成する
-              token_digest = SecureRandom.hex(32)
-              session['token'] = token_digest
-              Wpomme::Controller::Session.new.create(user_id, { token_digest: token_digest, ip_address: r.ip || '', user_agent: r.user_agent || '' })
+              new_session = Wpomme::Controller::Session.new(ip_address: r.ip, user_agent: r.user_agent)
+              new_session.create(user_id)
+              session['token'] = new_session.to_h[:token_digest]
               "OK\n"
             else
               response.status = 401
               "Failed\n"
+            end
+          end
+
+          r.get 'me' do
+            ctrl = Wpomme::Controller::Session
+            # NOTE: クライアントにプラグインの名前を見せない方がいい
+            if ctrl.equal_two_sessions?(r.cookies['roda.session'], request.cookies['roda.session'])
+              response.status = 200
+              user = ctrl.new(token_digest: session['token']).find_user
+              { status: 'OK', user: user.values }
+            else
+              response.status = 404
+              { status: 'Failed', user: {} }
             end
           end
 
@@ -48,23 +61,6 @@ module Web
             else
               response.status = 409
               { status: 'Conflict', error_message: 'このメールアカウントは既に使用されています。' }
-            end
-          end
-
-          r.get 'me' do
-            ctrl = Wpomme::Controller::Session
-            # NOTE: クライアントにプラグインの名前を見せない方がいい
-            server_session = r.cookies['roda.session']
-            client_session = request.cookies['roda.session']
-
-            if ctrl.equal_two_sessions?(server_session, client_session)
-              token = session['token']
-              response.status = 200
-              user = ctrl.new.find_user({ token_digest: token })
-              { status: 'OK', user: user.values }
-            else
-              response.status = 404
-              { status: 'Failed', user: {} }
             end
           end
         end

@@ -5,6 +5,7 @@ require 'sequel'
 require 'logger'
 require 'uri'
 require 'dotenv'
+require 'securerandom'
 
 require_relative 'auth/version'
 require_relative 'auth/message'
